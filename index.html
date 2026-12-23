@@ -1,272 +1,249 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-Hant-TW">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f3f5f7">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23165d63'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-size='25' font-family='sans-serif' font-weight='700' fill='white'%3ENT%3C/text%3E%3C/svg%3E">
-  <title>現金請款單｜線上填寫與列印</title>
-  <style>
-    :root {
-      --ink:#20242a; --muted:#68717d; --line:#dfe3e8; --surface:#fff;
-      --soft:#f4f6f8; --brand:#165d63; --brand-2:#23777d; --danger:#b42318;
-      --shadow:0 20px 55px rgba(31,42,55,.12);
-    }
-    * { box-sizing:border-box; }
-    body {
-      margin:0; min-height:100vh; color:var(--ink);
-      font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
-      background:linear-gradient(135deg,#eef2f4 0%,#f8f9fa 100%);
-    }
-    button,input,select,textarea { font:inherit; color:inherit; }
-    button { cursor:pointer; }
-    .app { min-height:100vh; display:grid; grid-template-columns:300px minmax(0,760px); justify-content:center; gap:28px; padding:28px; }
-    .panel {
-      height:max-content; position:sticky; top:28px; background:rgba(255,255,255,.92);
-      border:1px solid rgba(223,227,232,.9); border-radius:20px; padding:22px;
-      box-shadow:0 10px 30px rgba(31,42,55,.06);
-    }
-    .brand { display:flex; align-items:center; gap:12px; margin-bottom:18px; }
-    .brand-mark { width:42px; height:42px; border-radius:12px; display:grid; place-items:center; background:var(--brand); color:#fff; font-weight:800; }
-    .brand h1 { margin:0; font-size:18px; }
-    .brand p { margin:2px 0 0; color:var(--muted); font-size:12px; }
-    .actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    .btn { min-height:46px; border-radius:12px; border:1px solid var(--line); background:#fff; padding:10px 12px; font-weight:700; }
-    .btn.primary { grid-column:1/-1; color:#fff; border-color:var(--brand); background:var(--brand); }
-    .btn:hover { transform:translateY(-1px); box-shadow:0 7px 16px rgba(31,42,55,.08); }
-    .btn:focus-visible,.field input:focus,.field textarea:focus,.field select:focus { outline:3px solid rgba(35,119,125,.18); border-color:var(--brand-2); }
-    .status { margin:16px 2px 0; color:var(--muted); font-size:13px; line-height:1.6; }
-    .sheet-wrap { min-width:0; }
-    .sheet {
-      background:var(--surface); border-radius:18px; box-shadow:var(--shadow);
-      min-height:900px; overflow:hidden;
-    }
-    .sheet-head {
-      min-height:112px; display:flex; align-items:flex-end; justify-content:center; gap:12px;
-      padding:28px 38px 18px; border-bottom:1px solid var(--line);
-    }
-    .sheet-head select {
-      width:auto; max-width:330px; height:48px; border:0; border-bottom:1px solid transparent;
-      background:transparent; font-size:27px; font-weight:800; padding:4px 32px 4px 4px;
-    }
-    .sheet-head h2 { margin:0 0 5px; font-size:27px; white-space:nowrap; }
-    .sheet-body { padding:24px 38px 36px; }
-    .kind { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; border:0; padding:5px; margin:0 0 20px; background:var(--soft); border-radius:12px; }
-    .kind label { min-height:42px; display:flex; align-items:center; justify-content:center; border-radius:9px; cursor:pointer; font-weight:700; color:var(--muted); }
-    .kind input { position:absolute; opacity:0; pointer-events:none; }
-    .kind label:has(input:checked) { background:var(--brand); color:#fff; box-shadow:0 4px 10px rgba(22,93,99,.18); }
-    .field-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
-    .field { display:block; }
-    .field span,.row-label { display:block; margin-bottom:7px; color:var(--muted); font-size:13px; font-weight:800; }
-    .field input,.field textarea,.field select {
-      width:100%; border:1px solid var(--line); border-radius:10px; background:#fff;
-      min-height:46px; padding:10px 12px;
-    }
-    .field textarea { resize:vertical; }
-    .form-row { display:grid; grid-template-columns:112px 1fr; border:1px solid var(--line); border-radius:12px; overflow:hidden; margin-top:18px; }
-    .form-row > label:first-child { min-height:74px; display:flex; align-items:flex-start; background:var(--soft); padding:17px 14px; }
-    .form-row > label:first-child textarea { border:0; background:transparent; min-height:40px; padding:0; }
-    .form-row .value { padding:13px 14px; }
-    .form-row textarea { width:100%; min-height:48px; border:0; resize:vertical; }
-    .form-row.amount { margin-top:10px; }
-    .form-row.amount > label:first-child { align-items:center; }
-    .money { display:flex; align-items:center; gap:10px; height:64px; }
-    .money b { font-size:18px; }
-    .money input { border:0!important; min-height:58px!important; padding:4px 2px!important; font-size:34px; font-weight:800; font-variant-numeric:tabular-nums; }
-    .approval { margin-top:22px; }
-    .approval h3 { margin:0 0 10px; text-align:center; background:var(--soft); color:var(--muted); border-radius:9px; padding:8px; font-size:14px; letter-spacing:.35em; }
-    .signs { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
-    .sign-box { height:105px; border:1px dashed #bbc3cc; border-radius:11px; text-align:center; color:var(--muted); font-size:13px; padding-top:10px; }
-    .errors { margin-top:14px; border:1px solid #f2b8b5; background:#fff7f6; border-radius:12px; padding:12px 14px; }
-    .errors p { margin:0 0 6px; color:var(--danger); font-weight:800; }
-    .errors ul { margin:0; padding:0; list-style:none; }
-    .errors button { border:0; background:transparent; color:var(--danger); text-decoration:underline; padding:5px 0; }
-    .toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); z-index:20; display:flex; gap:12px; align-items:center; border-radius:999px; background:#252a30; color:#fff; padding:8px 10px 8px 18px; box-shadow:0 12px 30px rgba(0,0,0,.18); }
-    .toast button { border:0; border-radius:999px; background:#fff; color:#252a30; min-height:36px; padding:7px 12px; font-weight:800; }
-    [hidden] { display:none!important; }
-    @media(max-width:900px) {
-      .app { grid-template-columns:1fr; padding:16px; gap:14px; }
-      .panel { position:static; display:grid; grid-template-columns:1fr auto; align-items:center; }
-      .brand { margin:0; }.actions { width:360px; }.status { grid-column:1/-1; }
-    }
-    @media(max-width:620px) {
-      .app { padding:8px; }
-      .panel { display:block; border-radius:14px; padding:14px; }
-      .actions { width:auto; margin-top:12px; }
-      .sheet { border-radius:12px; }
-      .sheet-head { min-height:94px; padding:18px 12px 12px; align-items:flex-end; flex-wrap:wrap; }
-      .sheet-head select { max-width:68vw; font-size:20px; }
-      .sheet-head h2 { font-size:20px; }
-      .sheet-body { padding:16px 12px 24px; }
-      .field-grid { grid-template-columns:1fr 1fr; }
-      .field-grid .field:last-child { grid-column:1/-1; }
-      .form-row { grid-template-columns:82px 1fr; }
-      .signs { grid-template-columns:1fr 1fr; }
-      .sign-box { height:88px; }
-    }
-    @media print {
-      @page { size:A4 portrait; margin:0; }
-      html,body { background:#fff; }
-      .app { display:block; padding:0; }
-      .panel { display:none!important; }
-      .sheet-wrap { width:210mm; height:297mm; }
-      .sheet { width:210mm; min-height:297mm; border-radius:0; box-shadow:none; }
-      .sheet-head { min-height:38mm; }
-      .sheet-body { padding:8mm 12mm 10mm; }
-      .errors,.toast { display:none!important; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>現金請款單</title>
+<meta name="claude:search" content="簡潔的網頁版現金請款單。填入請款人、部門、事由、備註與金額，並下載 A4 PDF 列印簽核。可從下拉選單選公司。淺灰色底、白色圓角表單。Cash request form, petty cash voucher.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#e2e3e5;--paper:#fff;--ink:#222427;--line:#565a60;--hair:#d3d5d8;--soft:#f2f3f4;--red:#b3202c;--deep:#5c6067}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;padding:24px 16px 72px}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-height:44px;border:0;background:transparent;padding:8px 10px;border-radius:8px}
+select{appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23777b81' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 10px center;padding-right:26px!important}
+select option{background:var(--paper);color:var(--ink)}
+input:hover,select:hover,textarea:hover{background-color:var(--soft)}
+input,select,textarea,button{transition:background-color .15s,box-shadow .15s}
+:focus-visible{outline:3px solid var(--red);outline-offset:-2px}
+button{min-height:44px;padding:8px 20px;border:1.5px solid currentColor;background:transparent;border-radius:999px;cursor:pointer;font-weight:500}
+#paper{display:none}
+@media print{@page{size:A4 portrait;margin:0}html,body{margin:0;padding:0;background:#fff}body.printing>:not(#paper){display:none!important}body.printing #paper{display:block;width:210mm;height:296mm}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-  <div class="app">
-    <aside class="panel">
-      <div class="brand">
-        <div class="brand-mark">NT$</div>
-        <div><h1>現金請款單</h1><p>CASH REQUEST</p></div>
-      </div>
-      <div class="actions">
-        <button class="btn" id="new">開新單</button>
-        <button class="btn" id="blank">列印空白表單</button>
-        <button class="btn primary" id="print">列印／下載 PDF</button>
-      </div>
-      <p class="status" id="status" role="status">目前為範例內容，可直接修改。</p>
-    </aside>
-
-    <main class="sheet-wrap">
-      <article class="sheet" id="sheet">
-        <header class="sheet-head">
-          <select id="company" aria-label="公司名稱">
-            <option value="">請選擇公司</option>
-            <option>伊諾科技有限公司</option>
-            <option>創樂科技有限公司</option>
-            <option>拓維科技有限公司</option>
-            <option>匯智科技有限公司</option>
-          </select>
-          <h2>現金請款單</h2>
-        </header>
-        <div class="sheet-body">
-          <fieldset class="kind" aria-label="請款類別">
-            <label><input type="radio" name="kind" value="費用報銷">費用報銷</label>
-            <label><input type="radio" name="kind" value="零用金撥補">零用金撥補</label>
-            <label><input type="radio" name="kind" value="其他">其他</label>
-          </fieldset>
-          <div class="field-grid">
-            <label class="field"><span>請款人</span><input id="name" maxlength="16" autocomplete="name"></label>
-            <label class="field"><span>部門</span><input id="dept" maxlength="16"></label>
-            <label class="field"><span>申請日期</span><input id="date" type="date"></label>
-          </div>
-          <div class="form-row">
-            <label><span class="row-label">請款事由</span></label>
-            <div class="value"><textarea id="why" maxlength="300" placeholder="請簡述用途"></textarea></div>
-          </div>
-          <div class="form-row">
-            <label><span class="row-label">備註</span></label>
-            <div class="value"><textarea id="note" maxlength="120" placeholder="選填"></textarea></div>
-          </div>
-          <div class="form-row amount">
-            <label for="amt"><span class="row-label">請款金額</span></label>
-            <div class="value money"><b>NT$</b><input id="amt" inputmode="numeric" maxlength="13" placeholder="0"></div>
-          </div>
-          <section class="approval">
-            <h3>審核</h3>
-            <div class="signs">
-              <div class="sign-box">會計單位</div>
-              <div class="sign-box">審核</div>
-              <div class="sign-box">處級主管</div>
-              <div class="sign-box">領款人簽收</div>
-            </div>
-          </section>
-          <div class="errors" id="errors" role="alert" hidden>
-            <p>還有幾個地方要確認</p><ul id="error-list"></ul>
-          </div>
-        </div>
-      </article>
-    </main>
+<style>
+.bar,.sheet,.foot{max-width:760px;margin-inline:auto}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--ink);margin-bottom:16px}
+.bar p{margin:0;flex:1 1 220px;font-size:15px}
+.bar .main{background:#3f4348;color:#fff;border-color:#3f4348;font-weight:700}
+.bar button:not(.main){border-color:#a3a6ab;background:#f2f3f4}.bar button:not(.main):hover{background:#fff}.bar .main:hover{background:#222427;border-color:#222427}
+.bar button:focus-visible{outline-offset:2px}
+</style>
+<div class="bar">
+  <p id="status" role="status">目前為範例內容，可直接改寫。</p>
+  <button id="new">開新單</button>
+  <button id="blank">下載空白表單</button>
+  <button id="pdf" class="main">列印/下載PDF</button>
+</div>
+<style>
+.sheet{position:relative;background:var(--paper);border-radius:18px;container-type:inline-size;box-shadow:0 14px 34px -18px #0005}
+.copy{position:relative;max-width:760px;margin-inline:auto}
+.sheet{z-index:1}
+.head{display:flex;justify-content:center;align-items:center;gap:clamp(6px,1.6cqw,14px);padding:clamp(22px,4cqw,34px) 12px 0;--t:700 clamp(17px,5cqw,34px)/1.3 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+#company{font:var(--t);color:#000;width:auto;flex:none;min-height:48px;padding:4px 24px 4px 6px!important;background-position:right 5px center}
+h1{margin:0;font:var(--t);color:#000;white-space:nowrap}
+.body{padding:clamp(18px,3cqw,32px) clamp(16px,4cqw,44px) clamp(22px,3cqw,36px)}
+.kind{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 20px;padding:5px;border:0;background:var(--soft);border-radius:999px}
+.kind label{display:flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer;border-radius:999px;white-space:nowrap;transition:background-color .15s}
+.kind input{position:absolute;opacity:0;width:1px;min-height:1px;height:1px}
+.kind label:hover{color:var(--line)}
+.kind label:has(:checked){background:var(--deep);color:#fff;font-weight:700;box-shadow:none}
+.kind label:has(:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+.f{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 18px}
+.f span{display:block;color:var(--line);font-weight:500;font-size:14px;margin-bottom:3px}
+.f input,.f textarea{border:1px solid var(--hair);border-radius:10px}
+.f input:focus,.f textarea:focus{border-color:var(--line)}
+.f .w{grid-column:1/-1}
+textarea{resize:vertical;display:block;min-height:72px}
+@container(max-width:720px){.f{grid-template-columns:1fr 1fr}}
+@container(max-width:460px){.f{gap:12px 10px}.f input{padding-inline:8px}.kind label{font-size:15px}}
+</style>
+<div class="copy"><main class="sheet">
+  <div class="head">
+    <select id="company" aria-label="公司名稱"><option value="">請選擇公司</option><option>伊諾科技有限公司</option><option>創樂科技有限公司</option><option>拓維科技有限公司</option><option>匯智科技有限公司</option></select><h1>現金請款單</h1>
   </div>
-  <div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button id="undo" hidden>復原</button></div>
+  <div class="body">
+  <div>
+    <fieldset class="kind" aria-label="請款類別">
+      <label><input type="radio" name="kind" id="k0" value="費用報銷">費用報銷</label>
+      <label><input type="radio" name="kind" id="k1" value="零用金撥補">零用金撥補</label>
+      <label><input type="radio" name="kind" id="k2" value="其他">其他</label>
+    </fieldset>
+    <div class="f">
+      <label><span>請款人</span><input id="name" maxlength="16" autocomplete="name"></label>
+      <label><span>部門</span><input id="dept" maxlength="16"></label>
+      <label><span>申請日期</span><input id="date" type="date"></label>
+    </div>
+  </div>
+<style>
+.mid{margin-top:22px;border:1px solid var(--hair);border-radius:12px;overflow:hidden}
+.mid>*{display:grid;grid-template-columns:112px 1fr}
+.mid>*+*{border-top:1px solid var(--hair)}
+.mid label>span,.mid .l{background:var(--soft);color:var(--line);font-weight:500;font-size:15px;padding:14px 16px}
+.mid textarea{padding:12px 14px;min-height:76px;border-radius:0}
+.mid #why{height:168px}
+.mid #note{min-height:76px}
+.pay{padding:10px 14px 12px}
+.money{display:flex;align-items:center;gap:6px;font-size:22px;font-weight:700}
+#amt{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;padding:0 8px;min-height:52px}
+@container(max-width:460px){.mid>*{grid-template-columns:88px 1fr}.mid label>span,.mid .l{padding:14px 10px}}
+.sign{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+h2{margin:20px 0 0;padding:7px;border-radius:10px;background:var(--soft);color:var(--line);font-size:16px;font-weight:700;text-align:center;letter-spacing:.5em;text-indent:.5em}
+.sign div{height:112px;text-align:center;border:1.5px dashed var(--hair);border-radius:12px}
+.sign span{display:block;color:var(--line);font-size:14px;font-weight:500;padding:8px 4px}
+#err{border:2px solid var(--red);border-radius:14px;margin-top:16px;padding:12px 16px}
+#err p{margin:0 0 4px;font-weight:700;color:var(--red)}
+#err ul{margin:0 0 8px;padding:0;list-style:none}
+#err li button{border:0;padding:6px 0;text-decoration:underline;text-align:left}
+@container(max-width:720px){.sign{grid-template-columns:repeat(2,1fr)}.sign div{height:92px}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2c2f33;color:#fff;z-index:9;padding:8px 8px 8px 20px;min-height:60px;border-radius:999px;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100vw - 32px)}
+</style>
+  <div class="mid">
+    <label><span>請款事由</span><textarea id="why" maxlength="300" rows="2"></textarea></label>
+    <label><span>備註</span><textarea id="note" maxlength="60" rows="1" placeholder="選填"></textarea></label>
+    <div><label class="l" for="amt">請款金額</label><div class="pay"><div class="money"><span>NT$</span><input id="amt" inputmode="numeric" maxlength="13" placeholder="0"></div></div></div>
+  </div>
+  <h2>審核</h2>
+  <section class="sign" aria-label="審核"><div><span>會計單位</span></div><div><span>審核</span></div><div><span>處級主管</span></div><div><span>領款人簽收</span></div></section>
+  <div id="err" role="alert" hidden><p>還有幾個地方要確認</p><ul id="errs"></ul><button id="force">仍要下載</button></div>
+</div></main></div>
+<img id="paper" alt="">
+<div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo">復原</button></div>
 
-  <script>
-    const $ = id => document.getElementById(id);
-    const fields = ['company','name','dept','date','why','note','amt'];
-    const key = 'cash-request-modern-v1';
-    const today = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
-    const digits = s => (String(s||'').match(/\d/g)||[]).join('').slice(0,10);
-    const money = s => { const n=Number(digits(s)); return n ? n.toLocaleString('en-US') : ''; };
-    const sample = () => ({ sample:true, kind:'費用報銷', f:{company:'伊諾科技有限公司',name:'王小明',dept:'業務部',date:today(),why:'赴臺中拜訪客戶之交通、餐費。',note:'發票及車票共 3 張，附於單後。',amt:'3,260'} });
-    let state, previous, toastTimer;
+<script>
+{
+const $=i=>document.getElementById(i),F=['company','name','dept','date','why','note','amt'],KEY='cash-request-v1',SIGN=['會計單位','審核','處級主管','領款人簽收'];
+const iso=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const num=s=>+String(s??'').normalize('NFKC').replace(/\..*$/,'').replace(/\D/g,'').slice(0,10)||0;
+const fmt=n=>n.toLocaleString('en-US');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sample=()=>({sample:true,kind:'費用報銷',f:{company:'伊諾科技有限公司',name:'王小明',dept:'業務部',date:iso(),why:'赴臺中拜訪客戶之交通、餐費。',note:'發票及車票共 3 張，附於單後。',amt:'3,260'}});
+let S,prev=null,timer;
 
-    function render() {
-      fields.forEach(id => $(id).value = state.f[id] || '');
-      document.querySelectorAll('[name=kind]').forEach(r => r.checked = r.value === state.kind);
-      $('status').textContent = state.sample ? '目前為範例內容，可直接修改或開新單。' : '填寫內容會暫存在此瀏覽器。';
-      $('errors').hidden = true;
+function render(){
+  F.forEach(k=>$(k).value=S.f[k]??'');document.querySelectorAll('[name=kind]').forEach(r=>r.checked=r.value===S.kind);
+  $('err').hidden=true;
+  $('status').textContent=S.sample?'目前為範例內容，可直接改寫，或按「開新單」。':'填寫內容會暫存在這個瀏覽器。';
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+function toast(m,undo){$('tmsg').textContent=m;$('undo').hidden=!undo;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,9000)}
+const keep=()=>prev=JSON.stringify(S);
+
+document.querySelector('main').addEventListener('input',e=>{
+  const x=e.target;if(x.name==='kind')S.kind=x.value;else S.f[x.id]=x.value;
+  if(S.sample){S.sample=false;$('status').textContent='填寫內容會暫存在這個瀏覽器。'}
+  save();
+});
+$('amt').addEventListener('blur',e=>{const x=e.target;x.value=x.value.trim()?fmt(num(x.value)):'';S.f.amt=x.value;if(!S.sample)save()});
+$('undo').onclick=()=>{if(prev){S=JSON.parse(prev);prev=null;render();save()}$('toast').hidden=true};
+$('new').onclick=()=>{
+  keep();const o=S.f,who=S.sample?{}:{company:o.company,name:o.name,dept:o.dept};
+  S={sample:false,kind:'費用報銷',f:{...who,date:iso()}};
+  render();save();toast('已開新單',true);
+};
+
+/* 記住使用者拖曳後的欄位高度 */
+for(const i of['why','note']){
+  const t=$(i),k='cash-h-'+i;
+  try{const h=+localStorage.getItem(k);if(h>=76&&h<=1200)t.style.height=h+'px'}catch{}
+  let h0=0;t.addEventListener('pointerdown',()=>h0=t.offsetHeight);
+  addEventListener('pointerup',()=>{if(h0&&t.offsetHeight!==h0)try{localStorage.setItem(k,t.offsetHeight)}catch{}h0=0});
+}
+
+function check(){
+  const e=[];
+  for(const[k,n]of[['company','公司'],['name','請款人'],['dept','部門'],['date','申請日期'],['why','請款事由']])if(!String(S.f[k]??'').trim())e.push([k,(k==='company'?'請選擇':'請填寫')+n]);
+  if(!S.kind)e.unshift(['k0','請選擇請款類別']);
+  if(!num(S.f.amt))e.push(['amt','請填寫請款金額']);
+  return e;
+}
+
+/* A4 版面：1240 x 1754 單位，直接畫在 canvas 再包成 PDF */
+const FT='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+function page(s,blank){
+  const k=1.6,c=document.createElement('canvas');c.width=1240*k;c.height=1754*k;
+  const x=c.getContext('2d'),L=80,R=1160,W=R-L,main='#4a4e54',ink='#222427',f=s.f;
+  x.scale(k,k);x.fillStyle='#fff';x.fillRect(0,0,1240,1754);x.textBaseline='middle';
+  const line=(a,b,d,e,w=1.3)=>{x.strokeStyle=main;x.lineWidth=w;if(w===1.3)x.strokeStyle='#b4b7bc';x.beginPath();x.moveTo(a,b);x.lineTo(d,e);x.stroke()};
+  const bg=(a,b,w,h)=>{x.fillStyle='#eff0f1';x.fillRect(a,b,w,h)};
+  const tx=(t,a,b,o={})=>{x.font=`${o.w||400} ${o.s||21}px ${o.f||FT}`;x.fillStyle=o.c||ink;x.textAlign=o.al||'left';
+    t=String(t??'');const max=o.max||9999,wrap=v=>{const q=[];let cur='';for(const ch of v){if(cur&&x.measureText(cur+ch).width>max){q.push(cur);cur=''}cur+=ch}q.push(cur);return q};
+    let ls=t.trim().split(/\n/).flatMap(wrap);if(ls.length>(o.n||1))ls=wrap(t.trim().replace(/\s*\n\s*/g,' '));
+    const n=Math.min(ls.length,o.n||1),lh=(o.s||21)*1.32;
+    if(n===1&&ls.length>1)x.fillText(t,a,b,max);else ls.slice(0,n).forEach((v,i)=>x.fillText(v,a,b+(i-(n-1)/2)*lh))};
+  const lab=(t,a,b,w,h)=>{bg(a,b,w,h);tx(t,a+w/2,b+h/2,{al:'center',c:main,w:500,max:w-8})};
+  const dt=v=>v?v.replace(/-/g,'/'):'';
+  tx((f.company?f.company+'　':'')+'現金請款單',620,104,{s:44,w:700,c:'#000',al:'center',max:W});
+  let y=160;const top=y;
+  ['費用報銷','零用金撥補','其他'].forEach((t,i)=>{const a=L+i*W/3;if(i)line(a,y,a,y+52);x.strokeStyle=ink;x.lineWidth=1.6;x.strokeRect(a+100,y+16,20,20);
+    if(!blank&&s.kind===t){x.lineWidth=3.5;x.beginPath();x.moveTo(a+103,y+26);x.lineTo(a+109,y+33);x.lineTo(a+121,y+14);x.stroke()}tx(t,a+132,y+26,{s:22,w:500})});
+  y+=52;line(L,y,R,y);
+  [['請款人',f.name],['部門',f.dept],['申請日期',dt(f.date)]].forEach(([t,v],i)=>{const a=L+i*360;lab(t,a,y,108,64);tx(v,a+120,y+32,{max:232});if(i)line(a,y,a,y+64);line(a+108,y,a+108,y+64)});
+  y+=64;line(L,y,R,y);lab('請款事由',L,y,108,260);line(L+108,y,L+108,y+260);tx(f.why,L+124,y+130,{max:W-140,n:8});y+=260;line(L,y,R,y);lab('備註',L,y,108,70);line(L+108,y,L+108,y+70);tx(f.note,L+124,y+35,{max:W-140,n:2});y+=70;line(L,y,R,y);
+  lab('請款金額',L,y,108,90);line(L+108,y,L+108,y+90);tx('NT$ '+(blank?'':fmt(num(f.amt))),L+124,y+45,{s:38,w:700,c:main});
+  y+=90;line(L,y,R,y,2.5);bg(L,y,W,44);tx('審　核',620,y+22,{al:'center',c:main,w:700,s:23});y+=44;line(L,y,R,y);const w=W/4;SIGN.forEach((t,i)=>lab(t,L+i*w,y,w,44));line(L,y+44,R,y+44);for(let i=1;i<4;i++)line(L+i*w,y,L+i*w,y+170);y+=170;
+  x.strokeStyle=main;x.lineWidth=2.5;x.strokeRect(L,top,W,y-top);
+  return c;
+}
+function toPDF(cs){
+  const en=new TextEncoder(),parts=[],off=[];let len=0;
+  const put=d=>{const b=typeof d==='string'?en.encode(d):d;parts.push(b);len+=b.length},obj=(n,fn)=>{off[n]=len;put(n+' 0 obj\n');fn();put('\nendobj\n')};
+  put('%PDF-1.4\n');obj(1,()=>put('<< /Type/Catalog/Pages 2 0 R>>'));
+  obj(2,()=>put(`<< /Type/Pages/Count ${cs.length}/Kids[${cs.map((_,i)=>3+i*3+' 0 R').join(' ')}]>>`));
+  cs.forEach((c,i)=>{const n=3+i*3,b=Uint8Array.from(atob(c.toDataURL('image/jpeg',.93).split(',')[1]),z=>z.charCodeAt(0)),q='q 595.28 0 0 841.89 0 0 cm /I Do Q';
+    obj(n,()=>put(`<< /Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<< /XObject<< /I ${n+2} 0 R>>>>/Contents ${n+1} 0 R>>`));
+    obj(n+1,()=>put(`<< /Length ${q.length}>>stream\n${q}\nendstream`));
+    obj(n+2,()=>{put(`<< /Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${b.length}>>stream\n`);put(b);put('\nendstream')})});
+  const at=len,N=off.length;put(`xref\n0 ${N}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer<< /Size ${N}/Root 1 0 R>>\nstartxref\n${at}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+async function make(blank){
+  const s=blank?{kind:'',f:{company:S.f.company}}:S;
+  const txt=JSON.stringify(s)+document.body.innerText+'張頁共第續下審核會計單位處級主管領款人簽收';
+  await Promise.race([Promise.allSettled([400,500,700].map(w=>document.fonts.load(w+' 20px "Noto Sans TC"',txt))),new Promise(r=>setTimeout(r,6000))]);
+  return page(s,blank);
+}
+/* 在一般瀏覽器單獨開啟時可直接列印；在 Claude 內則下載 PDF */
+const solo=!window.claude?.use&&window.top===window;
+if(solo){$('blank').textContent='列印空白表單';$('force').textContent='仍要列印'}
+const dl=window.claude?.use?window.claude.use('downloads').catch(()=>null):null;
+async function download(blank){
+  const b=$(blank?'blank':'pdf');b.disabled=true;toast(solo?'正在準備列印…':'正在產生 PDF…');
+  try{
+    const sheet=await make(blank),filename=blank?'現金請款單_空白.pdf':`現金請款單_${((S.f.date||iso()).replace(/-/g,'')+'_'+(S.f.name||'')).replace(/[^\p{L}\p{N}_-]/gu,'_')}.pdf`;
+    if(solo){
+      const old=document.title,im=$('paper');im.src=sheet.toDataURL('image/png');await im.decode();
+      $('toast').hidden=true;document.body.classList.add('printing');document.title=filename.replace(/\.pdf$/,'');
+      addEventListener('afterprint',()=>{document.body.classList.remove('printing');document.title=old},{once:true});
+      window.print();return;
     }
-    function save() { try { localStorage.setItem(key,JSON.stringify(state)); } catch {} }
-    function remember() { previous=JSON.stringify(state); }
-    function toast(text,undo=false) {
-      $('toast-text').textContent=text; $('undo').hidden=!undo; $('toast').hidden=false;
-      clearTimeout(toastTimer); toastTimer=setTimeout(()=> $('toast').hidden=true,7000);
-    }
-    function check() {
-      const errors=[];
-      if (!state.kind) errors.push(['kind','請選擇請款類別']);
-      [['company','請選擇公司'],['name','請填寫請款人'],['dept','請填寫部門'],['date','請填寫申請日期'],['why','請填寫請款事由'],['amt','請填寫請款金額']]
-        .forEach(([id,text]) => { if(!String(state.f[id]||'').trim()) errors.push([id,text]); });
-      return errors;
-    }
+    const data=toPDF([sheet]);
+    if(dl){const d=await dl;if(!d){toast('這個檢視方式不支援下載，請登入後從原頁面開啟。');return}await d.save({filename,data})}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}
+    toast('PDF 已下載，請開啟 PDF 後列印');
+  }catch(e){toast(solo?'無法開啟列印，請再按一次。':'沒有完成下載，請再按一次。')}finally{b.disabled=false}
+}
+$('blank').onclick=()=>download(true);
+$('force').onclick=()=>{$('err').hidden=true;download(false)};
+$('pdf').onclick=()=>{
+  const e=check();$('err').hidden=!e.length;if(!e.length)return download(false);
+  $('errs').innerHTML=e.map(([k,t])=>`<li><button data-go="${k}">${t}</button></li>`).join('');$('err').scrollIntoView({block:'center'});
+};
+$('errs').onclick=e=>{const k=e.target.dataset.go;if(k)$(k).focus()};
 
-    document.querySelector('.sheet').addEventListener('input', e => {
-      const el=e.target;
-      if(el.name==='kind') state.kind=el.value;
-      else if(el.id) state.f[el.id]=el.value;
-      if(state.sample) { state.sample=false; $('status').textContent='填寫內容會暫存在此瀏覽器。'; }
-      save();
-    });
-    $('amt').addEventListener('blur',()=> { state.f.amt=money($('amt').value); $('amt').value=state.f.amt; save(); });
-    $('undo').onclick=()=> { if(previous) { state=JSON.parse(previous); render(); save(); } $('toast').hidden=true; };
-    $('new').onclick=()=> {
-      remember();
-      const old=state.f;
-      state={sample:false,kind:'費用報銷',f:{company:old.company,name:old.name,dept:old.dept,date:today()}};
-      render(); save(); toast('已開新單',true);
-      $('company').focus();
-    };
-
-    function printDocument(blank=false) {
-      if(blank) {
-        remember();
-        const old=state;
-        state={sample:false,kind:'',f:{company:old.f.company,date:today()}};
-        render();
-      }
-      const errors=blank ? [] : check();
-      if(errors.length) {
-        $('error-list').innerHTML=errors.map(([id,text])=>`<li><button type="button" data-target="${id}">${text}</button></li>`).join('');
-        $('errors').hidden=false; $('errors').scrollIntoView({block:'center',behavior:'smooth'});
-        return;
-      }
-      document.title=blank?'現金請款單_空白表單':`現金請款單_${state.f.date}_${state.f.name||''}`;
-      $('toast').hidden=true;
-      setTimeout(()=>window.print(),100);
-      if(blank) setTimeout(()=>{state=JSON.parse(previous);render();document.title='現金請款單｜線上填寫與列印';save();},1000);
-    }
-    $('print').onclick=()=>printDocument(false);
-    $('blank').onclick=()=>printDocument(true);
-    $('error-list').onclick=e=> {
-      const id=e.target.dataset.target;
-      if(!id) return;
-      if(id==='kind') document.querySelector('[name=kind]').focus();
-      else $(id).focus();
-    };
-    window.addEventListener('beforeprint',()=>document.body.classList.add('printing'));
-    window.addEventListener('afterprint',()=>document.body.classList.remove('printing'));
-
-    let stored=null;
-    try { stored=JSON.parse(localStorage.getItem(key)); } catch {}
-    state=stored?.f ? stored : sample();
-    if(![...$('company').options].some(o=>o.value===state.f.company)) state.f.company='';
-    if(!['費用報銷','零用金撥補','其他'].includes(state.kind)) state.kind='';
-    render();
-  </script>
+const start=d=>{
+  let o=d?.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(o?.f&&Array.isArray(o.rows)){const t=o.rows.reduce((a,r)=>a+num(r.m),0)-(o.kind==='費用報銷'?num(o.f.adv):0);o={kind:o.kind,f:{...o.f,amt:t>0?fmt(t):''}}}
+  S=o?.f?o:sample();if(![...$('company').options].some(x=>x.value===S.f.company))S.f.company='';if(!['費用報銷','零用金撥補','其他'].includes(S.kind))S.kind='';render();
+};
+start();
+window.claude?.hot?.snapshot(()=>({S}));
+window.claude?.hot?.ready?.(d=>{if(d?.S)start(d)});
+}
+</script>
 </body>
 </html>
